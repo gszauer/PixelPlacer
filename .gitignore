@@ -1,0 +1,11 @@
+# Local reference projects
+/references/
+
+# Cargo and packaging output
+target/
+/build/
+/dist/
+
+# Local development files
+*.rs.bk
+.DS_Store
