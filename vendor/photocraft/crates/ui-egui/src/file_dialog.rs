@@ -514,8 +514,8 @@ fn web_request(request: &PickRequest) -> FileDialogRequest {
     let initial_dir = request.directory.as_ref().map(|d| path_string(d));
     match request.kind {
         PickKind::Open | PickKind::OpenMany => {
-            // A request with several types is File › Open's; one type is a command's own list.
-            let extensions = (request.filters.len() == 1).then(|| request.filters[0].extensions.clone());
+            // The first filter is either All Formats or the requesting command's own list.
+            let extensions = request.filters.first().map(|filter| filter.extensions.clone());
             FileDialogRequest::Open { multiple: request.kind == PickKind::OpenMany, initial_dir, extensions }
         }
         PickKind::Folder => FileDialogRequest::Folder { initial_dir },

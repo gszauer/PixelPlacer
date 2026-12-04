@@ -10,6 +10,8 @@ mod model;
 mod project;
 mod render;
 #[cfg(target_arch = "wasm32")]
+mod web_files;
+#[cfg(target_arch = "wasm32")]
 mod web_recovery;
 #[cfg(target_arch = "wasm32")]
 mod web_shell;

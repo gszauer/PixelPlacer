@@ -215,10 +215,6 @@ use recovery::recovery_services;
 #[cfg(target_arch = "wasm32")]
 fn platform(ctx: &egui::Context, recovered: Vec<photocraft_ui_egui::Recoverable>) -> Services {
     use photocraft_ui_egui::{FileDialogAnswer, FileDialogRequest};
-    const OPEN_EXTS: &[&str] = &[
-        "pp", "pcraft", "psd", "psb", "png", "jpg", "jpeg", "bmp", "gif", "tga", "hdr", "abr",
-        "grd",
-    ];
     Services {
         file_dialog: Some(Box::new(|request, _parent, reply| match request {
             // The browser's file picker hands over the files' contents, not paths. File › Open
@@ -227,34 +223,15 @@ fn platform(ctx: &egui::Context, recovered: Vec<photocraft_ui_egui::Recoverable>
                 multiple,
                 extensions,
                 ..
-            } => wasm_bindgen_futures::spawn_local(async move {
-                let dialog = if let Some(exts) = extensions {
-                    rfd::AsyncFileDialog::new().add_filter("Supported Files", &exts)
-                } else {
-                    rfd::AsyncFileDialog::new().add_filter("All Formats", OPEN_EXTS)
-                };
-                let answer = if multiple {
-                    match dialog.pick_files().await {
-                        Some(picked) if !picked.is_empty() => {
-                            let mut files = Vec::with_capacity(picked.len());
-                            for file in picked {
-                                files.push((file.file_name(), file.read().await));
-                            }
-                            Some(FileDialogAnswer::ContentsMany(files))
-                        }
-                        _ => None,
-                    }
-                } else {
-                    match dialog.pick_file().await {
-                        Some(file) => Some(FileDialogAnswer::Contents(
-                            file.file_name(),
-                            file.read().await,
-                        )),
-                        None => None,
-                    }
-                };
-                reply.send(answer);
-            }),
+            } => {
+                let accept = extensions
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|ext| format!(".{ext}"))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                crate::web_files::open(&accept, multiple, reply);
+            }
             // Browser folder handles cannot be represented as filesystem paths for engine commands.
             FileDialogRequest::Folder { .. } => reply.send(None),
             // No save dialog on the web: the suggested name becomes the download name.

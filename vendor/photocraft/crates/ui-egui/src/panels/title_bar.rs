@@ -1,7 +1,8 @@
-use craft::ui::contract::Show as _;
 use craft::ui::shell::{Title, TitleBar};
 
-use super::{PhotocraftApp, brand};
+use super::PhotocraftApp;
+#[cfg(not(target_arch = "wasm32"))]
+use {super::brand, craft::ui::contract::Show as _};
 
 // ----------------------------------------------------------------------------- title bar
 
@@ -14,6 +15,7 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         ui,
         Title::new(title),
         |ui, _| {
+            #[cfg(not(target_arch = "wasm32"))]
             brand::mark().show(ui);
             // With the macOS menu bar the menus are at the top of the screen instead.
             if app.services.native_menu.is_none() {
