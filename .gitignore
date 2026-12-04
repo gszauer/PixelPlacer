@@ -1,11 +1,30 @@
-# Local reference projects
-/references/
+# Cargo build outputs, including builds in vendored workspaces
+/target/
+/vendor/craft/target/
+/vendor/photocraft/target/
 
-# Cargo and packaging output
-target/
+# PixelPlacer ships as an application with locked dependencies
+!/Cargo.lock
+
+# Native packages, build logs, and the Trunk web distribution
 /build/
 /dist/
 
-# Local development files
+# Rust compiler diagnostics, profiling data, and debug symbols
+rustc-ice-*.txt
+*.profraw
+*.profdata
+*.dSYM/
 *.rs.bk
+
+# Python bytecode from the test fixture generator
+__pycache__/
+*.pyc
+
+# Local reference checkouts
+/references/
+
+# Operating system metadata
 .DS_Store
+._*
+Thumbs.db

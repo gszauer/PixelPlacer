@@ -1,0 +1,120 @@
+[workspace]
+members = ["crates/ui-egui", "crates/engine-core"]
+resolver = "3"
+
+[workspace.package]
+version = "0.23.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+
+[workspace.dependencies]
+# The craft framework through its facade (`craft::ui::…`). The egui `[patch]` below must match
+# `craft::egui_fork::REV` (checked by `cargo xtask ci`).
+craft = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa", default-features = false }
+craft-tracked = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-ui-macros = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+# internal
+photocraft-geom = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-color = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-raster = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-doc = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-ops = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+craft-plist = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-psd = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+photocraft-codecs = { package = "craft-image-codecs", git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+photocraft-formats = { package = "craft-file-formats", git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa", features = ["raster-codecs", "pdf", "svg", "ora", "kra", "xcf", "pdn", "raw", "psd", "affinity", "pcraft"] }
+photocraft-raw = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+craft-affinity = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+photocraft-compose = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-gpu = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-paint = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-algo = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-io = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-text = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-vector = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-format = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-automation = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-plugins = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-engine = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-engine-core = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-engine-paint = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-engine-vector = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-ui-egui = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-testkit = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-tablet = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-ipp = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+
+# external
+# ICC colour management: the shared crate (replaces crates/cms; craft-libs#779).
+craft-cms = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-print = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+# HEIC/HEIF: the shared decoder (replaces crates/heif; craft-libs#784).
+craft-heif = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa", features = ["raster", "write-raster"] }
+craft-xml = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-jpeg = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-pcraft-format = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-pcraft-bundle = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-zip = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-ora = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-kra = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-xcf = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-pdn = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+# Keep the shared embedded-image validation API until the framework revision includes it.
+craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa", features = ["tree-render", "tree-render-system-fonts"] }
+craft-raw = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-tiff = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+# Camera-field EXIF reader/writer, shared prerequisite craft-libs#1563.
+craft-metadata = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-crs = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-develop = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-develop-model = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+# Interface translations: lookup, fallback, CLDR plurals and language names over the craft-i18n
+# catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (storytold/craft-i18n, at
+# the commit in `craft-i18n.rev`). Already in the tree through craft.
+craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+# Self-contained nightly profile isolation, launch protocol, and security fence.
+craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+thiserror = "2"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive", "env"] }
+clap_complete = "4.6.11"
+clap_mangen = { version = "0.3.3", features = ["env"] }
+arc-swap = "1"
+bytemuck = { version = "1", features = ["derive"] }
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+encoding_rs = { version = "0.8", default-features = false, features = ["alloc"] }
+image = { version = "0.25", default-features = false }
+# Baseline-JPEG decode of lossy DNG tiles (compression 34892).
+zune-core = "0.5"
+proptest = "1"
+eframe = { version = "0.37", default-features = false }
+# Without `default_fonts`, which embeds egui's fonts uncompressed: ui-egui ships them deflated
+# (egui_fonts.rs; the web build's size gate).
+egui = { version = "0.37", default-features = false }
+egui_kittest = "0.37"
+rfd = "0.17"
+log = "0.4"
+# All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; AGENTS.md).
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+rayon = "1"
+rustc-hash = "2.1.3"
+criterion = { version = "0.8", default-features = false }
+getrandom = "0.3"
+# Monotonic clock on native and wasm (screenshot deadlines: a wall clock can jump).
+web-time = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+# The settings of craft-libs' `tools/cl` for this workspace (craft-libs docs/development.md, "App workspaces").

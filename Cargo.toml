@@ -1,0 +1,119 @@
+[package]
+name = "pixelplacer"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+description = "A layered raster paint editor"
+
+[dependencies]
+photocraft-ui-egui = { path = "vendor/photocraft/crates/ui-egui", default-features = false }
+photocraft-format = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-io = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-engine = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+craft-host = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+base64 = "0.22"
+eframe = { version = "=0.37.0", default-features = false, features = ["persistence", "clipboard", "wgpu", "x11", "wayland"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "tga", "hdr"] }
+photocraft-color = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-doc = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-geom = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-raster = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+photocraft-text = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+craft-settings = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-dialogs = { features = ["ui"], git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+arboard = "3.7"
+tempfile = "3"
+directories = "6"
+
+photocraft-tablet = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rfd = "0.17"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Document", "Window", "HtmlCanvasElement", "HtmlAnchorElement","BlobPropertyBag","Url","Node","Element", "BeforeUnloadEvent", "MouseEvent", "DomRect", "console", "KeyboardEvent", "PointerEvent", "Storage", "Navigator", "Clipboard", "ClipboardItem", "Blob"] }
+js-sys = "0.3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+fmv-macos-events = "=0.1.0"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSUserDefaults"] }
+
+[profile.dev]
+debug = 0
+
+[dev-dependencies]
+craft_ui = { package = "craft-ui", features = ["app"], git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+craft-behavior = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+photocraft-compose = { git = "https://github.com/storytold/photocraft", rev = "4c8b12c5f" }
+egui_kittest = { version = "0.37", features = ["eframe"] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+# Keep the per-pixel loops fast when painting, applying effects, or compositing layers.
+[profile.release.package.photocraft-algo]
+opt-level = 3
+
+[profile.release.package.photocraft-color]
+opt-level = 3
+
+[profile.release.package.photocraft-compose]
+opt-level = 3
+
+[profile.release.package.photocraft-paint]
+opt-level = 3
+
+[profile.release.package.photocraft-raster]
+opt-level = 3
+
+# wasm-bindgen reads LLVM's target_features section. Let Trunk optimize the finished module.
+[profile.web-release]
+inherits = "release"
+strip = "debuginfo"
+
+# Use the same UI and viewport implementation as PhotoCraft’s dock.
+[patch.crates-io]
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+hayro = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+vello_common = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+vello_cpu = { git = "https://github.com/storytold/craft-libs", rev = "f0f9bb38ff21cd1bf7fa68f08f9f0cc7f22983fa" }
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+egui_extras = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "14c39fed181756be6f357c284354e0ab55b64443" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "f8b490f135ea439dd31aae100bb5591c63cb076f" }
+
+[patch."https://github.com/storytold/photocraft"]
+photocraft-engine-core = { path = "vendor/photocraft/crates/engine-core" }
+
+[patch."https://github.com/storytold/craft-libs"]
+craft-color-ui = { path = "vendor/craft/crates/color-ui" }
+craft-text = { path = "vendor/craft/crates/text" }
+craft-font-manager = { path = "vendor/craft/crates/font-manager" }
+craft-draw = { path = "vendor/craft/crates/draw" }
+craft-ui-contract = { path = "vendor/craft/crates/ui-contract" }
+craft-ui-panels = { path = "vendor/craft/crates/ui-panels" }
+craft-ui-widgets = { path = "vendor/craft/crates/ui-widgets" }
+craft-ui-patterns = { path = "vendor/craft/crates/ui-patterns" }
+craft-imaging = { path = "vendor/craft/crates/imaging" }
+craft-layers = { path = "vendor/craft/crates/layers" }
