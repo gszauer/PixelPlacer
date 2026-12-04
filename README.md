@@ -40,4 +40,6 @@ The desktop app stores recovery checkpoints in PixelPlacer’s settings director
 
 Run `cargo test --locked` to check canvas input, gradient handles, keyboard shortcuts, multi-document editing, project saves, and legacy conversion. The selection tests also compare rendered pixels with reference images.
 
+To check the canvas shader with a browser’s WebGPU compiler, run `python3 -m http.server --bind 127.0.0.1` from the repository root and open `http://127.0.0.1:8000/tests/webgpu-canvas.html`.
+
 Third-party notices are included in the [licenses directory](licenses/).
