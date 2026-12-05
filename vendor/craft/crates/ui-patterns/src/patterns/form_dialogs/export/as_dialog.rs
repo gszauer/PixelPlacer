@@ -236,7 +236,7 @@ impl<'a> ExportAsDialog<'a> {
         let latest = RefCell::new(None::<ExportOptions>);
         let answered = RefCell::new(None::<PathBuf>);
         let mut dialog = FormDialog::new(title.unwrap_or_else(|| words.title.clone()), bound)
-            .shaped(|dialog| dialog.fixed_size(egui::vec2(542.0, 476.0)))
+            .shaped(|dialog| dialog.fixed_size(egui::vec2(542.0, 396.0)))
             .ok_label(words.export.clone())
             .ok_enabled(!saving)
             .accept_stays_open(true)
@@ -264,7 +264,7 @@ impl<'a> ExportAsDialog<'a> {
             }
             let mut held = form.memory::<Held>().clone();
             held.adopt(preview.as_ref());
-            const COLUMNS: [ColumnWidth; 2] = [ColumnWidth::Fixed(248.0), ColumnWidth::fill(1.0)];
+            const COLUMNS: [ColumnWidth; 2] = [ColumnWidth::Fixed(248.0), ColumnWidth::Fixed(268.0)];
             Grid::new(&COLUMNS).fill_width().cells(CellAlign::Top).show(ui, |ui, _| {
                 FieldGroup::new(words.title.clone()).gap(Gap::Tight).show(ui, |ui, _| pass.settings(ui, values, &mut held));
                 Stack::new().fill_width().gap(Gap::Tight).show(ui, |ui, _| pass.preview(ui, values, &mut held));
@@ -637,16 +637,6 @@ impl Pass<'_> {
         let mut format = None;
         Section::fixed(words.file_settings.clone()).id_salt("file").show(ui, |ui, _| format = self.file_settings(ui, options));
         let Some(format) = format else { return };
-        if format.id != "png" {
-            Section::fixed(words.color_space.clone()).id_salt("color-space").show(ui, |ui, _| {
-                Row::new().wrap(true).gap(Gap::Inline).show(ui, |ui, _| {
-                    let mut srgb = options.profile == ExportProfile::Srgb;
-                    check(ui, &words.convert_srgb, "profile", &mut srgb);
-                    options.profile = if srgb { ExportProfile::Srgb } else { ExportProfile::Document };
-                    check(ui, &words.embed_profile, "embed", &mut options.embed_profile);
-                });
-            });
-        }
 
         Section::fixed(words.image_size.clone()).id_salt("size").show(ui, |ui, _| self.size(ui, options, held, format));
         if let Some(library) = self.library {
@@ -862,10 +852,12 @@ impl Pass<'_> {
     }
 
     /// The preview pane with the format and size line under it.
-    fn preview(&self, ui: &mut Ui, options: &ExportOptions, held: &mut Held) {
+    fn preview(&self, ui: &mut Ui, options: &mut ExportOptions, held: &mut Held) {
         let words = self.words;
         let state = held.shown.as_ref().map_or(PreviewState::Pending(None), |shown| shown.state.clone());
-        let pane = PreviewPane::state(words.preview.clone(), state, &held.view).click_centres(true).aspect(1.0).show(ui);
+        let has_profile_options = options.format != "png";
+        let aspect = if has_profile_options { 4.0 / 3.0 } else { 1.0 };
+        let pane = PreviewPane::state(words.preview.clone(), state, &held.view).click_centres(true).aspect(aspect).show(ui);
         held.view = pane.view.unwrap_or(pane.shown);
         let name = self.formats.iter().find(|format| format.id == options.format).map_or("", |format| format.name).to_uppercase();
         let estimate = match held.shown.as_ref().and_then(|shown| shown.estimate) {
@@ -883,6 +875,16 @@ impl Pass<'_> {
                 .role(TypeRole::Caption).shade(Shade::Muted).show(ui);
             Text::new(dimensions.clone()).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
         });
+        if has_profile_options {
+            Section::fixed(words.color_space.clone()).id_salt("color-space").show(ui, |ui, _| {
+                Row::new().wrap(true).gap(Gap::Inline).show(ui, |ui, _| {
+                    let mut srgb = options.profile == ExportProfile::Srgb;
+                    check(ui, &words.convert_srgb, "profile", &mut srgb);
+                    options.profile = if srgb { ExportProfile::Srgb } else { ExportProfile::Document };
+                    check(ui, &words.embed_profile, "embed", &mut options.embed_profile);
+                });
+            });
+        }
     }
 }
 

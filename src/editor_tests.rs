@@ -1646,6 +1646,39 @@ fn file_menu_opens_export_as_directly() {
 }
 
 #[test]
+fn export_as_scrolls_its_settings_in_a_short_window() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    let app = app();
+    let ctx = app.ctx().clone();
+    let mut h = Harness::builder()
+        .with_context(ctx.clone())
+        .with_size(egui::vec2(760., 300.))
+        .build_eframe(move |_| app);
+    photocraft_ui_egui::menus::invoke(h.state_mut(), &ctx, "file.export.exportAs", json!({}))
+        .unwrap();
+    h.run_steps(5);
+    let footer = h.get_by_role_and_label(Role::Button, "Export…").rect();
+    let preset = h
+        .query_by_role_and_label(Role::ComboBox, "Preset")
+        .map(|node| node.rect());
+    h.get_by_role_and_label(Role::Dialog, "Export As")
+        .scroll_down();
+    h.run_steps(4);
+    let after = h.get_by_role_and_label(Role::ComboBox, "Preset").rect();
+    assert!(
+        preset.is_none_or(|before| before.top() > after.top()),
+        "{preset:?} -> {after:?}"
+    );
+    assert!(ctx.content_rect().contains_rect(footer) && after.bottom() <= footer.top());
+    assert_eq!(
+        h.get_by_role_and_label(Role::Button, "Export…").rect(),
+        footer
+    );
+}
+
+#[test]
 fn export_size_controls_stack_and_follow_the_output_size() {
     use egui::accesskit::Role;
     use egui_kittest::kittest::{NodeT, Queryable};
@@ -1694,6 +1727,23 @@ fn export_size_controls_stack_and_follow_the_output_size() {
     let preset = dialog
         .get_by_role_and_label(Role::ComboBox, "Preset")
         .rect();
+    let frame = dialog.rect();
+    assert!(frame.height() <= 400., "dialog height: {frame:?}");
+    let stays_in_place = |h: &mut Editor| {
+        let dialog = h.get_by_role_and_label(Role::Dialog, "Export As");
+        assert_eq!(dialog.rect(), frame);
+        let top = dialog
+            .get_by_role_and_label(Role::Heading, "File Settings")
+            .rect();
+        dialog.scroll_down();
+        h.run_steps(4);
+        assert_eq!(
+            h.get_by_role_and_label(Role::Heading, "File Settings")
+                .rect(),
+            top,
+            "the settings must not scroll when they fit"
+        );
+    };
     let fields = [width, height, scale, resample.rect(), preset];
     for pair in fields.windows(2) {
         assert!(pair[0].bottom() <= pair[1].top(), "rows overlap: {pair:?}");
@@ -1793,6 +1843,7 @@ fn export_size_controls_stack_and_follow_the_output_size() {
     };
     for format in ["jpg", "webp", "tif", "tga", "ico", "jxl", "png"] {
         set(&mut h, "format", json!(format));
+        stays_in_place(&mut h);
         let edge = h
             .get_by_role_and_label(Role::ComboBox, "Resample")
             .rect()
@@ -1811,6 +1862,7 @@ fn export_size_controls_stack_and_follow_the_output_size() {
     }
     set(&mut h, "format", json!("webp"));
     set(&mut h, "lossless", json!(false));
+    stays_in_place(&mut h);
     for label in ["Convert to sRGB", "Embed Color Profile"] {
         h.get_by_role_and_label(Role::CheckBox, label);
     }
