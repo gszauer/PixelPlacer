@@ -4,7 +4,7 @@ use std::ops::RangeInclusive;
 
 use craft::behavior::{EditEvents, IconId, NumberCodec};
 use craft::ui::bars::{Bar, BarKind, BarOutput};
-use craft::ui::buttons::{IconButton, ToggleButton};
+use craft::ui::buttons::ToggleButton;
 use craft::ui::choice::Checkbox;
 use craft::ui::contract::{Bind, Gap, Props as _, Show as _, ShowContainer as _};
 use craft::ui::display::Divider;
@@ -83,18 +83,16 @@ pub fn options_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     if let Some(ending) = &ending {
         bar = bar.commit_cancel(ending.commit.clone(), ending.cancel.clone());
     }
-    bar = bar.trailing(|ui, _| {
-        let search = IconButton::new(IconId::new("search")).label(tl!("Search")).tooltip(tl!("Search tools and commands")).selected(searching).show(ui);
-        search_clicked |= search.clicked();
-    });
+    if !cfg!(target_arch = "wasm32") {
+        bar = bar.trailing(|ui, _| search_clicked |= super::search_button(ui, searching));
+    }
     // A value control of the bar takes the wheel without a click, as the Mode dropdown and the fields did.
     let shown = bar.show(ui, |ui, _| with_env(ui, |set| set.wheel = Some(WheelScope::Free), |ui| body(app, ui)));
     if let Some(ending) = ending {
         answer(app, ui, tool, ending.end, &shown.output);
     }
-    if search_clicked && let Err(error) = crate::menus::invoke(app, ui.ctx(), "edit.search", json!({})) {
-        app.ui.status = error;
-        app.ui.status_error = true;
+    if search_clicked {
+        super::toggle_search(app, ui.ctx());
     }
 }
 

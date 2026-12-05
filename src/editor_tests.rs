@@ -5976,7 +5976,18 @@ fn toolbar_search_opens_the_command_palette() {
         .with_size(egui::vec2(1280., 820.))
         .build_eframe(move |_| app);
     h.run_steps(4);
-    h.get_by_role_and_label(Role::Button, "Search").click();
+    let search = h.get_by_role_and_label(Role::Button, "Search");
+    let options = h
+        .query_all_by_role_and_label(Role::Group, "Options")
+        .next()
+        .expect("tool options bar");
+    assert_eq!(
+        options
+            .query_by_role_and_label(Role::Button, "Search")
+            .is_some(),
+        !cfg!(target_arch = "wasm32")
+    );
+    search.click();
     h.run_steps(4);
     assert!(h.state().ui.palette.open);
     h.event(Event::Text("crop".into()));

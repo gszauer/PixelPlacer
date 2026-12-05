@@ -11,6 +11,8 @@ use {super::brand, craft::ui::contract::Show as _};
 /// window's title bar and the caption buttons take its ends; with the system's frame it shows the content and no title.
 pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let title = title_text(app);
+    let searching = app.ui.palette.open;
+    let mut search_clicked = false;
     let out = TitleBar::new().show_titled(
         ui,
         Title::new(title),
@@ -22,8 +24,15 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                 crate::menus::menu_bar(app, ui);
             }
         },
-        |_, _| {},
+        |ui, _| {
+            if cfg!(target_arch = "wasm32") {
+                search_clicked |= super::search_button(ui, searching);
+            }
+        },
     );
+    if search_clicked {
+        super::toggle_search(app, ui.ctx());
+    }
     // The bar never closes the window: File › Exit asks about unsaved work first.
     if out.close_requested {
         let _ = crate::menus::invoke(app, ui.ctx(), "file.exit", serde_json::json!({}));

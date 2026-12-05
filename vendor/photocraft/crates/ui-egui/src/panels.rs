@@ -80,6 +80,26 @@ pub use title_bar::{title_bar, window_title};
 use toolbar::color_chips;
 pub use toolbar::toolbar;
 
+fn search_button(ui: &mut egui::Ui, open: bool) -> bool {
+    use craft::behavior::IconId;
+    use craft::ui::buttons::IconButton;
+    use craft::ui::contract::{Props as _, Show as _};
+
+    IconButton::new(IconId::new("search"))
+        .label(tl!("Search"))
+        .tooltip(tl!("Search tools and commands"))
+        .selected(open)
+        .show(ui)
+        .clicked()
+}
+
+fn toggle_search(app: &mut PhotocraftApp, ctx: &egui::Context) {
+    if let Err(error) = crate::menus::invoke(app, ctx, "edit.search", json!({})) {
+        app.ui.status = error;
+        app.ui.status_error = true;
+    }
+}
+
 /// Photoshop's Shift+Alt letter position of blend mode `m`; `None` for the modes without a letter (Darker Color,
 /// Lighter Color, Subtract, Divide) and for PhotoCraft's own extra modes.
 pub(crate) fn blend_shortcut(m: BlendMode) -> Option<BlendShortcut> {
