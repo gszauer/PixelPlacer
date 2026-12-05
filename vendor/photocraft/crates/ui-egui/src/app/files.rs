@@ -12,36 +12,27 @@ impl PhotocraftApp {
     /// Record `path` as the most-recently-opened file (File › Open Recent): de-duplicated, newest
     /// first, capped at Preferences › File Handling › Recent File List Contains. The list lives in
     /// the preferences (`fileHandling.recentFiles`), so it survives a restart; `ui.recent_files`
-    /// mirrors it for the menus and the Home screen.
+    /// mirrors it for the File menu.
     pub fn push_recent(&mut self, path: &str) {
         let cap = self.recent_cap();
         let mut r = self.session.prefs().file_handling.recent_files.clone();
         r.retain(|p| p != path);
         r.insert(0, path.to_string());
-        let evicted: Vec<String> = if r.len() > cap { r[cap..].to_vec() } else { Vec::new() };
         r.truncate(cap);
         *self.ui.recent_files = r.clone();
         self.session.prefs.edit(|p| p.file_handling.recent_files = r);
-        let mut cache = self.thumbnail_cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        cache.invalidate(path);
-        for evicted_path in evicted {
-            cache.invalidate(&evicted_path);
-        }
     }
 
     /// File › Open Recent › Clear Recent File List.
     pub fn clear_recent(&mut self) {
         self.ui.recent_files.clear();
         self.session.prefs.edit(|p| p.file_handling.recent_files.clear());
-        self.thumbnail_cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clear();
     }
 
-    /// Take one file off the recent list (the Home screen's × or Remove from Recent, #2691). The
-    /// file stays on disk, and opening it again lists it again.
+    /// Remove a file from Open Recent. Opening it again puts it back on the list.
     pub fn remove_recent(&mut self, path: &str) {
         self.ui.recent_files.retain(|p| p != path);
         self.session.prefs.edit(|p| p.file_handling.recent_files.retain(|r| r != path));
-        self.thumbnail_cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner).invalidate(path);
     }
 
     /// How many recent files to remember ("Recent File List Contains", 0–100).
@@ -725,8 +716,7 @@ impl PhotocraftApp {
                 }
                 Ok(())
             });
-            // The file the document now lives in goes to the top of Open Recent and the Home
-            // screen, as opening it does (#4400). Automation saves don't touch the user's list.
+            // The saved file goes to the top of Open Recent. Automation saves leave the user's list alone.
             if hooks {
                 self.push_recent(path);
             }
@@ -734,7 +724,6 @@ impl PhotocraftApp {
             // A copy written over the document's own file is this app's change too.
             self.remember_stamp(doc, path);
         }
-        self.thumbnail_cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner).invalidate(path);
         self.ui.status_error = false;
         let what = crate::i18n::fmt(tl!("Saved {name}"), &[("name", file_open::display_name(path).as_str())]);
         notices::io_warnings(self, &what, warnings);

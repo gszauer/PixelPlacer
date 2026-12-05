@@ -1,96 +1,55 @@
-//! The Home screen with recent files, links and the drop hint.
+//! The empty workspace below the menu bar.
 
 use craft::behavior::IconId;
-use craft::ui::contract::Bind;
-use craft::ui::runtime::env::Label;
-use craft::ui::shell::{StartAction, StartLink, StartScreen};
+use craft::theme::Variant;
+use craft::ui::buttons::Button;
+use craft::ui::contract::{Gap, LeastWidth, Pad, Props as _, RowAlign, Show as _, ShowContainer as _};
+use craft::ui::display::Icon;
+use craft::ui::layout_components::Row;
+use craft::ui::primitives::IconSpec;
+use craft::ui::runtime::env::Env;
 
 use super::PhotocraftApp;
 
-/// Recent files listed on the Home screen.
-const HOME_RECENT: usize = 11;
-
-/// The recent cards keep one size, as many to a row as fit (six on a desktop window), instead of growing to fill it:
-/// a factor on the card thumbnail.
-const HOME_CARD_ZOOM: f32 = 1.65;
-
-/// The Home screen in the document area. The recent list is empty on the web, which has no paths to reopen, and with
-/// Show Home Recent Files off.
 pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-    let ctx = ui.ctx().clone();
-    let show_recent = !cfg!(target_arch = "wasm32") && app.session.prefs().interface.show_home_recent_files;
-    let recent = if show_recent { crate::home_recent_ui::recent_files(app, HOME_RECENT) } else { Vec::new() };
-    let thumbs = crate::home_recent_ui::thumbnails(&ctx);
-    // The source reads the app, so the page binds copies of the view and the sort and they are written back after.
-    let (mut view, mut sort) = (app.ui.chrome.home_recent_view, app.ui.chrome.home_recent_sort);
-    let links = links();
-    let footer = footer_links();
-    let actions = {
-        let source = crate::home_recent_ui::source(app, &ctx);
-        StartScreen::new(Bind::bound(&mut view), Bind::bound(&mut sort), &recent)
-            .thumbnails(&thumbs, &source)
-            .links(&links[..])
-            .home_layout(Label::from(crate::native_menu::APP_NAME), &footer[..])
-            .max_recent(HOME_RECENT)
-            .card_zoom(HOME_CARD_ZOOM)
-            .drop_hint(Label::from(tl!("Drop an image or PSD anywhere to open it.")))
-            .show(ui)
-            .actions
-    };
-    app.ui.chrome.home_recent_view = view;
-    app.ui.chrome.home_recent_sort = sort;
-    for action in actions {
-        // The recent list's own actions and Open; New is the New Document dialog's, Show in Folder the platform's.
-        if let StartAction::RevealRecent(path) = &action {
-            reveal(app, path);
-            continue;
+    let mut command = None;
+    Row::new().fill_width().align(RowAlign::Center).pad(Pad::Control).gap(Gap::Inline).show(ui, |ui, _| {
+        if Button::new(tl!("New")).least_width(LeastWidth::DialogButton).variant(Variant::PRIMARY).show(ui).clicked() {
+            command = Some("file.new");
         }
-        if crate::home_recent_ui::act(app, &action) {
-            continue;
+        if Button::new(tl!("Open")).least_width(LeastWidth::DialogButton).show(ui).clicked() {
+            command = Some("file.open");
         }
-        if action == StartAction::New {
-            crate::new_doc_ui::open(app);
+        if app.session.active().is_some() && Button::new(tl!("Back to document")).show(ui).clicked() {
+            command = Some("window.home");
         }
-    }
-}
+    });
 
-/// Shows a recent file selected in the system file manager; a failure goes to the status line, as the other open
-/// errors do. The start screen offers Show in Folder only where the platform can reveal a file.
-fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
-    #[cfg(not(target_arch = "wasm32"))]
-    if let Err(e) = craft::platform::open::reveal(path) {
-        app.ui.status = e;
+    let area = ui.available_rect_before_wrap();
+    let hint = Button::new(tl!("Drop an image or PSD anywhere to open it.")).variant(Variant::GHOST);
+    if hint.show_at(ui, area).clicked() {
+        command = Some("file.open");
+    }
+    let env = Env::of(ui);
+    let side = env.tokens.size.icon.lg * 2.0;
+    let offset = (side + env.tokens.typography.label.line_height) / 2.0 + env.tokens.space.gap.stack;
+    let icon = egui::Rect::from_center_size(area.center() - egui::vec2(0.0, offset), egui::Vec2::splat(side));
+    if area.contains_rect(icon) {
+        Icon::new(IconSpec::svg(IconId::new("image"))).show_at(ui, icon);
+    }
+    if let Some(id) = command && let Err(err) = crate::menus::invoke(app, ui.ctx(), id, serde_json::json!({})) {
+        app.ui.status = err;
         app.ui.status_error = true;
     }
-    #[cfg(target_arch = "wasm32")]
-    let _ = (app, path);
 }
 
-/// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
-/// Learn.
-fn links() -> [StartLink; 2] {
-    [
-        StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true),
-        StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::GUIDE),
-    ]
-}
-
-/// The community pages, at the bottom of the Home rail.
-fn footer_links() -> [StartLink; 2] {
-    [
-        StartLink::url(tl!("Report an Issue"), Some(IconId::new("note")), crate::links::ISSUES),
-        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
-    ]
-}
-
-/// Toggles Home over the open documents for the Home link and `window.home`.
+/// Toggles the empty workspace over open documents for the Home command.
 pub(crate) fn toggle_home(app: &mut PhotocraftApp) {
     let documents = app.session.documents().len();
     if documents == 0 {
         return;
     }
-    let auto = app.session.prefs().general.auto_show_home_screen;
-    let up = app.ui.chrome.shows_home(documents, auto);
+    let up = app.ui.chrome.shows_home(documents);
     app.ui.chrome.home = if up { None } else { Some(documents) };
 }
 

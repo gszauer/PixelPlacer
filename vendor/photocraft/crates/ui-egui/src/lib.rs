@@ -30,7 +30,6 @@ pub mod frame_stages;
 pub mod gpu_memo;
 pub mod gpu_status;
 mod history_keys;
-pub mod home_recent_ui;
 pub mod i18n;
 mod icon_data;
 pub mod icons;
@@ -325,7 +324,6 @@ pub struct PhotocraftApp {
     info_samplers: Option<panels::SamplerReadouts>,
     /// Display profile readings (#569).
     monitors: monitor_status::State,
-    pub(crate) thumbnail_cache: std::sync::Arc<std::sync::Mutex<crate::home_recent_ui::ThumbnailCache>>,
     /// The canvas tools' own state: every tool family's gesture, hover and option state
     /// (`canvas::tools`).
     pub(crate) canvas_tools: canvas::tools::CanvasTools,
@@ -862,8 +860,6 @@ mod color_replacement_digit_keys_tests;
 mod color_replacement_tests;
 #[cfg(test)]
 mod eyedropper_shift_sampler_tests;
-#[cfg(test)]
-mod home_recent_gate_tests;
 #[cfg(test)]
 mod layers_panel_nodes;
 #[cfg(test)]

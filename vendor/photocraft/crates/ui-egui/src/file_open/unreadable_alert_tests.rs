@@ -311,26 +311,15 @@ fn native_drop_read_failures_name_the_source_once_in_foreground_and_background()
 
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path() {
-    let (path, source, reason) = missing_source("recent", "missing.psd");
-    for grid in [false, true] {
-        let mut app = app_with(None);
-        app.background_jobs = false;
-        app.ui.chrome.home_recent_view = if grid { craft::ui::shell::RecentView::Grid } else { craft::ui::shell::RecentView::List };
-        app.push_recent(&source);
-        let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(900.0, 760.0)).with_context(app.ctx().clone()).build_ui_state(
-            |ui, app: &mut Box<PhotocraftApp>| {
-                egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| crate::canvas::document_area(app, ui));
-            },
-            app,
-        );
-        h.run_steps(3);
-        let label = if grid { "missing.psd".to_owned() } else { format!("missing.psd, {}", path.parent().unwrap().display()) };
-        h.get_by_role_and_label(egui::accesskit::Role::ListItem, &label).click();
-        h.run_steps(3);
-        finish_read_failure(h.state_mut(), &source, &reason, "no worker in this foreground control");
-        assert_eq!(h.state().ui.recent_files.as_slice(), std::slice::from_ref(&source));
-    }
+fn open_recent_reports_the_missing_path_and_retains_the_menu_entry() {
+    let (_, source, reason) = missing_source("recent", "missing.psd");
+    let mut app = app_with(None);
+    app.background_jobs = false;
+    app.push_recent(&source);
+    let ctx = app.ctx().clone();
+    let err = menus::invoke(&mut app, &ctx, "file.openRecent.0", json!({})).unwrap_err();
+    assert_eq!(err, format!("{source}: {reason}"));
+    assert_eq!(app.ui.recent_files.as_slice(), [source]);
 }
 
 #[cfg(not(target_arch = "wasm32"))]

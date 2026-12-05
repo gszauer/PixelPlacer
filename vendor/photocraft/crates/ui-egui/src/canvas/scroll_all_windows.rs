@@ -27,9 +27,7 @@ pub enum Source {
 /// Whether the main window shows the Home screen or an open-file card instead of a document
 /// canvas, as `tabs::documents` draws it.
 fn main_canvas_hidden(app: &mut PhotocraftApp) -> bool {
-    let n = app.session.documents().len();
-    let opening = !app.jobs.opens.is_empty();
-    (!opening && app.ui.chrome.shows_home(n, app.session.prefs().general.auto_show_home_screen)) || app.jobs.focus.is_some()
+    app.home_screen_up() || app.jobs.focus.is_some()
 }
 
 /// Move every shown view except `source` by the distance of `pan`, in document pixels: each view's

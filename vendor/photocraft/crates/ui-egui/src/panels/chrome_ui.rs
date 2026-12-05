@@ -31,17 +31,16 @@ pub struct ChromeState {
 }
 
 impl ChromeState {
-    /// Is the Home screen up, given the current number of open documents? With no documents it
-    /// shows by itself when `auto_show` (Preferences › General › Auto show the Home Screen).
+    /// The empty workspace is always visible after the last document closes.
     ///
     /// `home` stores the document count when Home was opened so File › New / Open can leave it.
     /// Closing a tab that returns to that count must not bring Home back (#3981): once the
     /// document set has changed, the overlay is gone until the user opens Home again.
-    pub fn shows_home(&mut self, documents: usize, auto_show: bool) -> bool {
+    pub fn shows_home(&mut self, documents: usize) -> bool {
         if self.home.is_some_and(|n| n != documents) {
             self.home = None;
         }
-        (documents == 0 && auto_show) || self.home == Some(documents)
+        documents == 0 || self.home == Some(documents)
     }
 }
 
@@ -266,22 +265,16 @@ mod tests {
     #[test]
     fn the_home_screen_leaves_when_the_document_count_changes_and_not_when_a_tab_closes_back() {
         let mut c = ChromeState::default();
-        assert!(c.shows_home(0, true));
-        assert!(!c.shows_home(2, true));
+        assert!(c.shows_home(0));
+        assert!(!c.shows_home(2));
         c.home = Some(2);
-        assert!(c.shows_home(2, true));
-        assert!(!c.shows_home(3, true));
+        assert!(c.shows_home(2));
+        assert!(!c.shows_home(3));
         assert!(c.home.is_none(), "leaving Home by opening a document dismisses it");
         c.home = Some(1);
-        assert!(!c.shows_home(2, true));
-        assert!(!c.shows_home(1, true), "closing back to the stored count must not re-open Home");
+        assert!(!c.shows_home(2));
+        assert!(!c.shows_home(1), "closing back to the stored count must not re-open Home");
         assert!(c.home.is_none());
-        // Auto-show off: no Home by itself, the Home button still opens it, and opening a document leaves it.
-        let mut off = ChromeState::default();
-        assert!(!off.shows_home(0, false));
-        off.home = Some(0);
-        assert!(off.shows_home(0, false));
-        assert!(!off.shows_home(1, false));
     }
 
     #[test]
@@ -294,12 +287,12 @@ mod tests {
         app.run("file.new", json!({"width": 8, "height": 8, "name": "Keep"})).unwrap();
         let n = app.session.documents().len();
         app.ui.chrome.home = Some(n);
-        assert!(app.ui.chrome.shows_home(n, true));
+        assert!(app.ui.chrome.shows_home(n));
         app.run("file.new", json!({"width": 8, "height": 8, "name": "Other"})).unwrap();
-        assert!(!app.ui.chrome.shows_home(app.session.documents().len(), true));
+        assert!(!app.ui.chrome.shows_home(app.session.documents().len()));
         app.run("file.close", json!({"document": 1})).unwrap();
         assert_eq!(app.session.documents().len(), 1);
-        assert!(!app.ui.chrome.shows_home(1, true), "Home must stay dismissed after closing the extra tab");
+        assert!(!app.ui.chrome.shows_home(1), "Home must stay dismissed after closing the extra tab");
         assert_eq!(app.session.documents()[0].doc.name, "Keep");
     }
 

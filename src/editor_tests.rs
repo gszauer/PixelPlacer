@@ -868,6 +868,73 @@ fn assert_dialog_title_bar(h: &Harness<'_, Box<PhotocraftApp>>, title: &str) {
 }
 
 #[test]
+fn closing_the_last_document_leaves_a_full_width_drop_target_and_file_actions() {
+    use craft_host::{Picked, ScriptedFiles};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    let files = std::sync::Arc::new(ScriptedFiles::answering([
+        Picked::Cancelled,
+        Picked::Cancelled,
+    ]));
+    let mut app = app_with(Services {
+        files: Some(files.clone()),
+        ..Default::default()
+    });
+    app.session
+        .edit_prefs(|p| p.general.auto_show_home_screen = false);
+    app.push_recent("/tmp/previous-image.psd");
+    let mut h = Harness::builder()
+        .with_context(app.ctx().clone())
+        .with_size(egui::vec2(1280., 820.))
+        .build_eframe(move |_| app);
+    h.run_steps(4);
+    h.state_mut().run("file.close", json!({})).unwrap();
+    h.run_steps(4);
+
+    const HINT: &str = "Drop an image or PSD anywhere to open it.";
+    for size in [egui::vec2(1280., 820.), egui::vec2(520., 410.)] {
+        h.set_size(size);
+        h.run_steps(4);
+        let new = h.get_by_role_and_label(Role::Button, "New").rect();
+        let open = h.get_by_role_and_label(Role::Button, "Open").rect();
+        let area = h.get_by_role_and_label(Role::Button, HINT).rect();
+        assert!(
+            (new.union(open).center().x - size.x / 2.).abs() <= 2.,
+            "{new:?} {open:?}"
+        );
+        assert_eq!(new.y_range(), open.y_range());
+        assert!(new.right() <= open.left() && new.bottom() <= area.top());
+        assert!(
+            area.left() <= 1. && area.right() >= size.x - 1. && area.bottom() >= size.y - 1.,
+            "{area:?}"
+        );
+        for old in [
+            "Home",
+            "Learn",
+            "Recent",
+            "Pinned Folders",
+            "previous-image.psd",
+        ] {
+            assert!(h.query_by_label(old).is_none(), "{old}");
+        }
+    }
+    for (i, label) in ["Open", HINT].into_iter().enumerate() {
+        h.get_by_role_and_label(Role::Button, label).click();
+        h.run_steps(4);
+        assert_eq!(files.requests().len(), i + 1);
+    }
+    h.get_by_role_and_label(Role::Button, "New").click();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Dialog, "New")
+        .get_by_role_and_label(Role::Button, "OK")
+        .click();
+    h.run_steps(6);
+    assert_eq!(h.state().session.documents().len(), 1);
+    assert!(h.query_by_label(HINT).is_none());
+}
+
+#[test]
 fn new_document_shows_supported_fields_and_keeps_its_frame_across_presets() {
     use egui::accesskit::Role;
     use egui_kittest::kittest::Queryable;
