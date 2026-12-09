@@ -2853,6 +2853,18 @@ fn assert_tab_close_geometry(tab: egui::Rect, close: egui::Rect) {
     );
 }
 
+/// Whether `node` is a title of the in-window menu bar, which shows on Windows and Linux (the menus are in the
+/// system menu bar on macOS). Its titles are menu items too, so a check of an open menu's rows leaves them out.
+fn in_menu_bar(node: &egui_kittest::Node<'_>) -> bool {
+    use egui_kittest::kittest::NodeT;
+    node.accesskit_node()
+        .parent()
+        .is_some_and(|parent| parent.role() == egui::accesskit::Role::MenuBar)
+}
+
+/// The accepting button of the unsaved-changes question: Save on macOS, Yes on Windows and Linux.
+const SAVE_ANSWER: &str = if cfg!(target_os = "macos") { "Save" } else { "Yes" };
+
 #[test]
 fn double_clicking_empty_document_tab_space_opens_file_new() {
     use craft_ui::runtime::windows::WindowHost;
@@ -2936,7 +2948,7 @@ fn document_tabs_close_on_the_right() {
         assert_eq!(h.state().session.documents().len(), 1);
         assert_eq!(h.state().session.active().unwrap().doc.name, second);
     }
-    assert!(h.query_by_role_and_label(Role::Button, "Save").is_some());
+    assert!(h.query_by_role_and_label(Role::Button, SAVE_ANSWER).is_some());
     h.get_by_label("Cancel").click();
     h.run_steps(3);
     assert!(h.query_by_role_and_label(Role::Button, "Cancel").is_none());
@@ -3229,6 +3241,7 @@ fn panel_tabs_close_on_the_right_and_remember_their_own_button_visibility() {
         h.run_steps(5);
         let labels: Vec<_> = h
             .query_all_by_role(Role::MenuItem)
+            .filter(|row| !in_menu_bar(row))
             .filter_map(|row| row.accesskit_node().label())
             .collect();
         assert_eq!(
@@ -3255,7 +3268,8 @@ fn panel_tabs_close_on_the_right_and_remember_their_own_button_visibility() {
     );
 
     assert!(
-        h.query_all_by_role(Role::MenuItem).next().is_none(),
+        h.query_all_by_role(Role::MenuItem)
+            .all(|row| in_menu_bar(&row)),
         "choosing the toggle dismisses the menu"
     );
     let saved = dock::snapshot(h.state());
@@ -5087,7 +5101,7 @@ fn tool_cursor_leaves_the_canvas_at_editor_controls() {
     h.run_steps(3);
     let row = h
         .query_all_by_role(Role::MenuItem)
-        .next()
+        .find(|row| !in_menu_bar(row))
         .expect("selection context menu");
     assert!(canvas.contains(row.rect().center()));
     row.hover();
