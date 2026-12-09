@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=PixelPlacer
+GenericName=Image Editor
+Comment=Paint and retouch layered images
+Exec=pixelplacer %F
+Icon=org.pixelplacer.editor
+Terminal=false
+Categories=Graphics;2DGraphics;RasterGraphics;
+Keywords=paint;draw;image;layers;photo;psd;
+MimeType=application/x-pixelplacer-project;application/vnd.photocraft+zip;image/vnd.adobe.photoshop;image/png;image/jpeg;image/gif;image/bmp;image/x-tga;
+StartupNotify=true
+StartupWMClass=org.pixelplacer.editor

@@ -668,7 +668,9 @@ pub struct Services {
     /// Reads the displays and their ICC profiles in the background (desktop macOS; see
     /// `monitor_status`). Without one, the canvas uses the profile chosen in Color Settings, or sRGB.
     pub read_displays: Option<monitor_status::ReadDisplaysFn>,
-    /// The macOS menu bar, when the desktop app installed one; the in-window menus are hidden then.
+    /// The macOS menu bar, when the desktop app installed one; the in-window menus are hidden then. On
+    /// Linux the export to the desktop's menu bar; the in-window menus hide while it has the window
+    /// (`native_menu::in_window`).
     pub native_menu: Option<craft::menu::NativeMenu>,
     /// The app binary's last step as the app leaves, run once at the end of `on_exit`. On macOS
     /// every quit ends the process inside AppKit's terminate (`craft::quit`), after `on_exit`, so

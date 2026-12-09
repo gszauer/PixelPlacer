@@ -61,6 +61,16 @@ fn main() -> eframe::Result {
             .with_min_inner_size([600., 420.]),
         ..Default::default()
     };
+    // The Wayland app id matches the `.desktop` file and icon name (packaging/linux). eframe would
+    // name its storage folder after it, so the window state stays where it was.
+    #[cfg(target_os = "linux")]
+    {
+        options.viewport = options
+            .viewport
+            .with_app_id(photocraft_ui_egui::os_window::app_id());
+        options.persistence_path =
+            eframe::storage_dir("PixelPlacer").map(|dir| dir.join("app.ron"));
+    }
     photocraft_ui_egui::gpu_canvas::use_adapter_limits(&mut options.wgpu_options.wgpu_setup);
     #[cfg(target_os = "macos")]
     let apple_events = apple_events::AppleEvents::install();

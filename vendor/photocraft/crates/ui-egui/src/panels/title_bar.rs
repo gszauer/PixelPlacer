@@ -19,8 +19,9 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         |ui, _| {
             #[cfg(not(target_arch = "wasm32"))]
             brand::mark().show(ui);
-            // With the macOS menu bar the menus are at the top of the screen instead.
-            if app.services.native_menu.is_none() {
+            // With the macOS menu bar, or a Linux desktop's menu bar that has the window, the menus are
+            // at the top of the screen instead.
+            if crate::native_menu::in_window(app) {
                 crate::menus::menu_bar(app, ui);
             }
         },

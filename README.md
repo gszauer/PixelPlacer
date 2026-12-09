@@ -16,6 +16,28 @@ PixelPlacer’s customized editor and UI crates live under `vendor/` alongside t
 
 Release builds optimize the editor for size and its painting, compositing, and pixel-processing libraries for speed. Link-time optimization runs across libraries. Desktop builds retain panic unwinding so a failed background operation or GPU initialization can recover.
 
+## Linux
+
+PixelPlacer runs on Wayland, or X11 where there is no Wayland compositor, on amd64 and arm64. It is tested on Debian 13.
+
+**Dependencies.** Building needs a C compiler, `pkg-config` and the fontconfig headers: on Debian, `sudo apt-get install build-essential pkg-config libfontconfig-dev`. At run time the app loads `libfontconfig1`, `libwayland-client0` and `libxkbcommon0`, and draws through Vulkan (`libvulkan1` and a driver such as `mesa-vulkan-drivers`), or through OpenGL ES with `libegl1` where Vulkan is missing. Under X11 it also loads `libx11-6`, `libxcursor1`, `libxi6` and `libxrandr2`. The Open and Save dialogs come from the desktop's file chooser portal (`xdg-desktop-portal` with a backend such as `xdg-desktop-portal-gtk`).
+
+**Build.** Run `cargo build --release --locked`; the program is `target/release/pixelplacer`. The release link optimizes across all libraries at once and needs about 30 GB of memory and swap together (measured on arm64). To check the other architecture without building it, add its target with `rustup target add x86_64-unknown-linux-gnu` (or `aarch64-unknown-linux-gnu`), install that architecture's C compiler (`gcc-x86-64-linux-gnu` or `gcc-aarch64-linux-gnu`), and run `CC_x86_64_unknown_linux_gnu=x86_64-linux-gnu-gcc PKG_CONFIG_ALLOW_CROSS=1 cargo check --locked --target x86_64-unknown-linux-gnu`.
+
+**Install.** `packaging/linux.sh [PREFIX]` builds the release program and stages an install tree under `PREFIX` (default `/usr/local`), inside `DESTDIR` when it is set. Set `PIXELPLACER_NO_BUILD=1` to stage a program you already built. It installs:
+
+- `bin/pixelplacer`
+- `share/applications/org.pixelplacer.editor.desktop`, the desktop entry. Its name matches the Wayland app id and the X11 window class, `org.pixelplacer.editor`.
+- `share/icons/hicolor/<size>/apps/org.pixelplacer.editor.png` at 16, 32, 48, 64, 128, 256 and 512 pixels, resampled from the 1024 × 1024 art in `packaging/PixelPlacer.icns`.
+- `share/mime/packages/org.pixelplacer.editor.xml`, the project types.
+- `share/licenses/pixelplacer/`, the third-party notices.
+
+After installing into a system prefix, run `update-mime-database PREFIX/share/mime`, `update-desktop-database PREFIX/share/applications` and `gtk-update-icon-cache PREFIX/share/icons/hicolor` unless the desktop does it.
+
+**File types.** The desktop entry opens PixelPlacer projects (`application/x-pixelplacer-project`, `*.pp`), PhotoCraft projects (`application/vnd.photocraft+zip`, `*.pcraft`), Photoshop documents (`image/vnd.adobe.photoshop`), and PNG, JPEG, GIF, BMP and TGA images. Radiance HDR files open from File › Open; shared-mime-info has no type for them. The MIME file defines the two project types. A project is recognized by its `.pp` extension, or by its `1PPS` signature when the name lacks one. PhotoCraft defines `.pcraft` too; the definition is repeated so those files open when PhotoCraft isn't installed. The image types come with shared-mime-info.
+
+**Menu bar.** Where the desktop has a global menu bar, PixelPlacer's menus appear there. The menus are exported over the session bus as `com.canonical.dbusmenu` at `/MenuBar`, and the window is registered with `com.canonical.AppMenu.Registrar` under the process id. While a registrar has the window, the menus leave the title bar. They return when the registrar goes away, and PixelPlacer registers again when a registrar starts. Choosing an item runs the same command as the in-window menu, and keyboard shortcuts stay with the window. Set `MOONUI_GLOBAL_MENU=0` to turn the export off, or `MOONUI_GLOBAL_MENU=1` to hide the in-window menus even before a registrar appears.
+
 ## Workspace
 
 The toolbar stays on the left. Drag its right edge to switch between one, two, or three columns. Right-click a grouped tool to choose a variant. The options above the canvas follow the selected tool.

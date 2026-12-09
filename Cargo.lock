@@ -6214,6 +6214,7 @@ dependencies = [
  "toml",
  "web-time",
  "winsafe",
+ "zbus",
 ]
 
 [[package]]

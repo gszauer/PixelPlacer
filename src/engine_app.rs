@@ -50,6 +50,11 @@ pub fn create(
         app.services.native_menu = photocraft_ui_egui::native_menu::install(ctx, &mut app);
         app.ui.panels.menu_bar = app.services.native_menu.is_none();
     }
+    // The menus also go to the desktop's menu bar; the title bar keeps the window's caption.
+    #[cfg(target_os = "linux")]
+    {
+        app.services.native_menu = photocraft_ui_egui::native_menu::install(ctx, &mut app);
+    }
     app
 }
 

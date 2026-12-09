@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <!-- PixelPlacer's own project format: "1PPS", then the revision as a 32-bit little-endian number.
+       The magic also recognizes a project whose name lacks the extension. -->
+  <mime-type type="application/x-pixelplacer-project">
+    <comment>PixelPlacer project</comment>
+    <generic-icon name="image-x-generic"/>
+    <glob pattern="*.pp"/>
+    <magic priority="80">
+      <match type="string" offset="0" value="1PPS"/>
+    </magic>
+  </mime-type>
+  <!-- PhotoCraft's layered project, which PixelPlacer also opens. PhotoCraft declares it too; it is
+       repeated here so .pcraft files are known when PhotoCraft isn't installed. -->
+  <mime-type type="application/vnd.photocraft+zip">
+    <comment>PhotoCraft project</comment>
+    <sub-class-of type="application/zip"/>
+    <generic-icon name="image-x-generic"/>
+    <glob pattern="*.pcraft"/>
+  </mime-type>
+</mime-info>
