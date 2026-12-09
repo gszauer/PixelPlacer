@@ -2862,8 +2862,8 @@ fn in_menu_bar(node: &egui_kittest::Node<'_>) -> bool {
         .is_some_and(|parent| parent.role() == egui::accesskit::Role::MenuBar)
 }
 
-/// The accepting button of the unsaved-changes question: Save on macOS, Yes on Windows and Linux.
-const SAVE_ANSWER: &str = if cfg!(target_os = "macos") { "Save" } else { "Yes" };
+/// The accepting button of the unsaved-changes question: Save on macOS and Linux (Moonlighter), Yes on Windows.
+const SAVE_ANSWER: &str = if cfg!(any(target_os = "macos", target_os = "linux")) { "Save" } else { "Yes" };
 
 #[test]
 fn double_clicking_empty_document_tab_space_opens_file_new() {
