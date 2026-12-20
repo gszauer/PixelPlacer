@@ -220,6 +220,11 @@ impl PhotocraftApp {
         let home = self.home_screen_up();
         let panels_on = &self.ui.panels;
         let (menu_bar, options_bar, status_bar) = (panels_on.menu_bar, panels_on.options_bar, panels_on.status_bar);
+        // Re-evaluate each frame so the local menu returns if the global bar
+        // closes. Never hide the app's own caption controls or change a saved workspace.
+        #[cfg(target_os = "linux")]
+        let menu_bar = menu_bar && (crate::native_menu::in_window(self)
+            || !matches!(craft::ui::runtime::windows::WindowHost::of(&ctx).frame(), craft::ui::shell::Frame::Native));
         let window_title = panels::title_bar::window_title(self);
         // The shell binds a copy of the mode, since `show` takes the app too; the copy goes back
         // to the view after the pass.
