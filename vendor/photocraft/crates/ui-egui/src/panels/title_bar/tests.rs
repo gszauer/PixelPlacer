@@ -88,9 +88,7 @@ fn the_menu_bar_follows_its_panel_flag() {
     }
 }
 
-/// The top bar holds the brand mark, the menus, the title and the caption buttons, and nothing at its far end, as in
-/// the reference application: no appearance button, no command search and no workspace switcher (#13577). Each of
-/// them stays in a menu: Window › Appearance, Edit › Search and Window › Workspace.
+/// File leads the menus. Appearance, search and workspace controls stay in the menus (#13577).
 #[test]
 fn the_top_bar_has_no_appearance_search_or_workspace_controls() {
     let h = integrated_app(WINDOW, 1.0, |_| {});

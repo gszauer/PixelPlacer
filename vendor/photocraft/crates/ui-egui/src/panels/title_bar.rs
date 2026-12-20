@@ -1,12 +1,10 @@
 use craft::ui::shell::{Title, TitleBar};
 
 use super::PhotocraftApp;
-#[cfg(not(target_arch = "wasm32"))]
-use {super::brand, craft::ui::contract::Show as _};
 
 // ----------------------------------------------------------------------------- title bar
 
-/// The app's brand mark, menus and document title.
+/// The menus start at the left edge, followed by the document title.
 /// The framework `TitleBar` follows the window's frame: with the app's own frame (Windows and Linux) it is also the
 /// window's title bar and the caption buttons take its ends; with the system's frame it shows the content and no title.
 pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
@@ -17,8 +15,6 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         ui,
         Title::new(title),
         |ui, _| {
-            #[cfg(not(target_arch = "wasm32"))]
-            brand::mark().show(ui);
             // With the macOS menu bar, or a Linux desktop's menu bar that has the window, the menus are
             // at the top of the screen instead.
             if crate::native_menu::in_window(app) {
